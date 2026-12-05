@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gobblers</title>
+<style>
+:root{--bg:#f4efe6;--fg:#2b2622;--cell:#e3d6bf;--line:#b99a6b;--r:#e5533d;--b:#2f7fd6;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b19;--fg:#f1ebe2;--cell:#3a342d;--line:#7a6544;--card:#2c2824}}
+:root[data-theme="dark"]{--bg:#1d1b19;--fg:#f1ebe2;--cell:#3a342d;--line:#7a6544;--card:#2c2824}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;touch-action:none;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;--w:min(90vw,44vh,400px);--c:calc(var(--w)/3)}
+#st{font-weight:700;font-size:18px;height:28px;text-align:center}
+.tray{display:flex;width:var(--w);justify-content:space-between;padding:6px;border-radius:16px;border:2px solid transparent;opacity:.6}
+.tray.on{opacity:1;border-color:var(--line)}
+.slot{width:var(--c);height:calc(var(--c)*.9);display:flex;align-items:center;justify-content:center;position:relative}
+.slot i{position:absolute;right:8px;bottom:2px;font:700 13px system-ui;font-style:normal}
+.slot.z{opacity:.2}
+.p{position:relative;border-radius:50% 50% 44% 44%;touch-action:none;box-shadow:0 3px 0 rgba(0,0,0,.28),inset 0 -4px 8px rgba(0,0,0,.2),inset 0 3px 6px rgba(255,255,255,.35)}
+.e{position:absolute;top:30%;width:25%;height:29%;border-radius:50%;background:radial-gradient(circle at 62% 55%,#111 34%,#fff 37%);box-shadow:0 0 0 1px rgba(0,0,0,.35);text-decoration:none}
+.e:nth-child(1){left:18%}.e:nth-child(2){right:18%}
+.m{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);width:46%;height:20%;background:#3b0d14;border-radius:0 0 100px 100px/0 0 100% 100%;overflow:hidden;text-decoration:none}
+.s0 .e:nth-child(2){display:none}
+.s0 .e:nth-child(1){left:50%;transform:translateX(-50%);width:42%;height:46%;top:20%}
+.s0 .m{width:30%;height:14%;bottom:14%}
+.s1::before,.s1::after{content:"";position:absolute;top:-6%;left:6%;width:28%;height:28%;border-radius:50%;background:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3)}
+.s1::after{left:auto;right:6%}
+.s2::before,.s2::after{content:"";position:absolute;top:-12%;left:12%;width:0;height:0;border-left:calc(var(--c)*.07) solid transparent;border-right:calc(var(--c)*.07) solid transparent;border-bottom:calc(var(--c)*.2) solid #f5e9c8;transform:rotate(-18deg)}
+.s2::after{left:auto;right:12%;transform:rotate(18deg)}
+.s2 .e::before{content:"";position:absolute;top:-26%;left:-12%;width:125%;height:24%;background:#2a1a14;border-radius:3px;transform:rotate(18deg)}
+.s2 .e:nth-child(2)::before{transform:rotate(-18deg)}
+.s2 .m{width:56%;height:28%}
+.s2 .m::before{content:"";position:absolute;top:0;left:0;right:0;height:38%;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 10px)}
+.tray.on .p{animation:bob 1s ease-in-out infinite}
+.tray.on .slot:nth-child(2) .p{animation-delay:.25s}.tray.on .slot:nth-child(3) .p{animation-delay:.5s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.o0{background:var(--r)}.o1{background:var(--b)}
+.s0{width:calc(var(--c)*.4);height:calc(var(--c)*.4)}.s1{width:calc(var(--c)*.64);height:calc(var(--c)*.64)}.s2{width:calc(var(--c)*.88);height:calc(var(--c)*.88)}
+#bd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:var(--w);height:var(--w);background:var(--line);padding:6px;border-radius:18px}
+.cell{background:var(--cell);border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center}
+.cell.ok{outline:3px dashed #3cb371;outline-offset:-3px}
+.cell .p{position:absolute}
+.dots{position:absolute;left:5px;top:5px;display:flex;gap:2px}
+.dots b{width:7px;height:7px;border-radius:50%}
+.drag{opacity:.25}
+#gh{position:fixed;pointer-events:none;z-index:9;transform:translate(-50%,-50%) scale(1.1);display:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;width:var(--w);min-height:44px}
+button{font:600 15px system-ui;padding:10px 16px;border-radius:12px;border:0;background:var(--card);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
+#ov div{background:var(--card);padding:24px;border-radius:20px;text-align:center;display:flex;flex-direction:column;gap:12px;width:min(80vw,320px)}
+#ov h2{margin:0 0 4px}
+</style></head><body>
+<div id="app">
+<div id="st"></div>
+<div class="tray" id="t1"></div>
+<div id="bd"></div>
+<div class="tray" id="t0"></div>
+<div class="bar" id="bar"><button onclick="menu()">Menu</button><button onclick="init()">Reiniciar</button></div>
+</div>
+<div id="gh" class="p"></div>
+<div id="ov"></div>
+<script>
+const N=['Vermelho','Azul'],L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let B,R,T,cpu=false,over=false,drag=null;
+const tp=(b,i)=>b[i].length?b[i][b[i].length-1]:-1;
+const sz=c=>c%3,ow=c=>(c/3)|0;
+function owners(b){const r=[false,false];for(const l of L){const a=tp(b,l[0]);if(a>=0){const o=ow(a);if([1,2].every(k=>{const x=tp(b,l[k]);return x>=0&&ow(x)===o}))r[o]=true}}return r}
+function res(b,o){const w=owners(b);return w[1-o]?1-o:w[o]?o:-1}
+function apply(b,r,m,o){const nb=b.map(x=>x.slice()),nr=r.map(x=>x.slice());
+ if(m.f>=0)nb[m.f].pop();else nr[o][m.s]--;
+ nb[m.t].push(o*3+m.s);return[nb,nr]}
+function moves(b,r,o){const a=[];
+ for(let s=0;s<3;s++)if(r[o][s]>0)for(let t=0;t<9;t++)if(sz(tp(b,t)<0?-3:tp(b,t))<s||tp(b,t)<0)a.push({f:-1,s,t});
+ for(let f=0;f<9;f++){const c=tp(b,f);if(c>=0&&ow(c)===o)for(let t=0;t<9;t++)if(t!==f&&(tp(b,t)<0||sz(tp(b,t))<sz(c)))a.push({f,s:sz(c),t})}
+ return a}
+function ev(b,o){let s=0;for(const l of L){let m=0,t=0;for(const i of l){const c=tp(b,i);if(c>=0)ow(c)===o?m++:t++}
+ if(!t)s+=[0,1,6][m]||0;if(!m)s-=[0,1,6][t]||0}
+ const c=tp(b,4);if(c>=0)s+=ow(c)===o?2:-2;return s}
+function nm(b,r,o,d,al,be){let best=-1e9;const ms=moves(b,r,o);
+ for(const m of ms){const[nb,nr]=apply(b,r,m,o);const w=res(nb,o);let v;
+  if(w===o)v=1000+d;else if(w===1-o)v=-1000-d;else if(d===1)v=ev(nb,o);else v=-nm(nb,nr,1-o,d-1,-be,-al);
+  v+=Math.random()*.01;if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+ return best}
+function cpuMove(){let best=-1e9,bm=null;const ms=moves(B,R,1);
+ for(const m of ms){const[nb,nr]=apply(B,R,m,1);const w=res(nb,1);let v;
+  if(w===1)v=2000;else if(w===0)v=-2000;else v=-nm(nb,nr,0,2,-1e9,1e9);
+  v+=Math.random()*.01;if(v>best){best=v;bm=m}}
+ return bm}
+function play(m){[B,R]=apply(B,R,m,T);const w=res(B,T);
+ if(w>=0){over=true;render();end(w);return}
+ T=1-T;render();if(cpu&&T===1)setTimeout(()=>{play(cpuMove())},550)}
+const FACE='<u class="e"></u><u class="e"></u><u class="m"></u>';
+function pc(o,s,x=''){return`<div class="p o${o} s${s}" ${x}>${FACE}</div>`}
+function render(){
+ const my=!over&&!(cpu&&T===1);
+ for(let o=0;o<2;o++){const t=document.getElementById('t'+o);t.className='tray'+(T===o&&!over?' on':'');
+  t.innerHTML=[0,1,2].map(s=>{const n=R[o][s];return`<div class="slot ${n?'':'z'}">${pc(o,s,n&&T===o&&my?`data-r="${o},${s}"`:'')}<i>×${n}</i></div>`}).join('')}
+ document.getElementById('bd').innerHTML=B.map((st,i)=>{
+  const dots=st.slice(0,-1).map(c=>`<b style="background:var(--${ow(c)?'b':'r'})"></b>`).join('');
+  const ps=st.map((c,k)=>pc(ow(c),sz(c),k===st.length-1&&ow(c)===T&&my?`data-f="${i}"`:'')).join('');
+  return`<div class="cell" data-i="${i}">${ps}<div class="dots">${dots}</div></div>`}).join('');
+ document.getElementById('st').textContent=over?'Fim de jogo':(cpu&&T===1?'Computador pensando…':'Vez do '+N[T]+(cpu?'':' (arraste uma peça)'));
+ document.getElementById('st').style.color=`var(--${T?'b':'r'})`}
+const gh=document.getElementById('gh');
+function hit(x,y){const e=document.elementFromPoint(x,y);const c=e&&e.closest('.cell');return c?+c.dataset.i:-1}
+function ok(m,t){const c=tp(B,t);return t!==m.f&&(c<0||sz(c)<m.s)}
+document.addEventListener('pointerdown',e=>{
+ if(over)return;const el=e.target.closest('[data-r],[data-f]');if(!el)return;
+ let m;if(el.dataset.r){const[o,s]=el.dataset.r.split(',').map(Number);m={f:-1,s}}else{const f=+el.dataset.f;m={f,s:sz(tp(B,f))}}
+ drag={m,el};el.classList.add('drag');
+ gh.className=`p o${T} s${m.s}`;gh.innerHTML=FACE;gh.style.display='block';mv(e);
+ document.querySelectorAll('.cell').forEach(c=>{if(ok(m,+c.dataset.i))c.classList.add('ok')});e.preventDefault()});
+function mv(e){gh.style.left=e.clientX+'px';gh.style.top=(e.clientY-36)+'px'}
+document.addEventListener('pointermove',e=>{if(drag)mv(e)});
+function up(e,cancel){if(!drag)return;const d=drag;drag=null;gh.style.display='none';
+ document.querySelectorAll('.cell.ok').forEach(c=>c.classList.remove('ok'));d.el.classList.remove('drag');
+ if(cancel)return;const t=hit(e.clientX,e.clientY-36);
+ if(t>=0&&ok(d.m,t))play({f:d.m.f,s:d.m.s,t})}
+document.addEventListener('pointerup',e=>up(e));
+document.addEventListener('pointercancel',e=>up(e,true));
+const BAR=document.getElementById('bar').innerHTML;
+function end(w){document.getElementById('bar').innerHTML=`<b style="color:var(--${w?'b':'r'});flex-basis:100%;text-align:center;font-size:20px">🏆 ${cpu&&w===1?'O computador venceu!':N[w]+' venceu!'}</b><button onclick="init()">Jogar de novo</button><button onclick="menu()">Menu</button>`}
+function menu(){const o=document.getElementById('ov');o.style.display='flex';
+ o.innerHTML=`<div><h2>Gobblers</h2><button onclick="start(false)">👥 Dois jogadores</button><button onclick="start(true)">🤖 Contra o computador</button><small>Arraste as peças para o tabuleiro. Peças maiores cobrem as menores; você pode mover suas peças para qualquer casa.</small></div>`}
+function start(c){cpu=c;init()}
+function init(){document.getElementById('ov').style.display='none';document.getElementById('bar').innerHTML=BAR;B=Array.from({length:9},()=>[]);R=[[2,2,2],[2,2,2]];T=0;over=false;render()}
+B=Array.from({length:9},()=>[]);R=[[2,2,2],[2,2,2]];T=0;render();menu();
+</script></body></html>
