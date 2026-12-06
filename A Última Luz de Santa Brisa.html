@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Última Luz de Santa Brisa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --bg:#0e252d;--ink:#e8efe9;--dim:#9fb5b3;--lamp:#f2b134;--rust:#d9644f;--card:#173742;--line:#2b5461;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--bg:#e9efe9;--ink:#10282f;--dim:#4a6468;--lamp:#a86a00;--rust:#a8382a;--card:#f8faf6;--line:#b7c8c4;color-scheme:light}
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:19px;line-height:1.6;overflow-x:hidden}
+.beam{position:fixed;left:50%;top:-10vh;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 340deg,var(--lamp) 350deg,transparent 360deg);opacity:.08;transition:opacity 1.5s;animation:spin 14s linear infinite}
+body[data-lit="1"] .beam{opacity:.3}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.beam{animation:none}}
+main{position:relative;max-width:34rem;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+h1{font-size:1.05rem;font-weight:600;color:var(--lamp);margin:0 0 1.5rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+h1 button{font:inherit;font-size:.85rem;font-weight:400;color:var(--dim);background:none;border:0;padding:.4rem 0;text-decoration:underline}
+h2{font-size:1.7rem;line-height:1.2;margin:0 0 1rem;font-weight:600}
+p{margin:0 0 1rem}
+.inv{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1.25rem;min-height:1.9rem}
+.inv span{font-size:.8rem;font-style:italic;color:var(--lamp);border:1px solid var(--line);border-radius:99px;padding:.15rem .7rem}
+.choices{display:grid;gap:.75rem;margin-top:1.75rem}
+.choices button{font:inherit;font-size:1rem;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lamp);
+  border-radius:6px;padding:.9rem 1rem;min-height:3.2rem;cursor:pointer}
+.choices button:active{background:var(--line)}
+.choices button:focus-visible,h1 button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.choices button.end{border-left-color:var(--rust);text-align:center;border-left-width:1px}
+.badge{font-style:italic;color:var(--dim);margin-bottom:.5rem}
+</style>
+</head>
+<body>
+<div class="beam" aria-hidden="true"></div>
+<main>
+  <h1><span>A Última Luz de Santa Brisa</span><button id="rs" type="button">Recomeçar</button></h1>
+  <div class="inv" id="inv" aria-label="Itens"></div>
+  <section id="box" aria-live="polite"></section>
+</main>
+<script>
+var N={
+inicio:{t:"A tempestade chegou antes do anoitecer.\nVocê é aprendiz do farol de Santa Brisa, e esta noite está sozinho(a) lá embaixo: Mestre Olavo subiu há uma hora para acender a lâmpada e não voltou. Pela janela, você vê o mar preto e, ao longe, as luzes de um navio vindo direto para os recifes.\nO farol está apagado. Cada minuto conta.",
+ c:[{l:"Subir a escada em espiral",to:"escada"},{l:"Descer ao porão buscar óleo",to:"porao"},{l:"Correr à praia e acenar com um lampião",to:"fim_praia"}]},
+porao:{t:"O porão cheira a sal e a ferrugem. Entre barris, você encontra uma lata ainda cheia de óleo de lâmpada e a pega.\nNa parede, uma chave grande pende de um prego.",
+ give:"oleo",c:[{l:"Levar a chave também",to:"escada",give:"chave",not:"chave"},{l:"Subir correndo",to:"escada"}]},
+escada:{t:"Cento e doze degraus depois, você chega à porta da sala da lâmpada. Está trancada. Do outro lado, ouve-se uma tosse fraca.",
+ c:[{l:"Abrir com a chave enferrujada",to:"sala",req:"chave"},{l:"Chutar a porta até ceder",to:"sala_chute"},{l:"Voltar ao porão",to:"porao",not:"oleo"}]},
+sala_chute:{t:"A madeira estala e a porta cede, mas seu ombro lateja. Alguns minutos preciosos se foram.",
+ c:[{l:"Entrar",to:"sala"}]},
+sala:{t:"Mestre Olavo está caído junto à lâmpada, queimando de febre. A grande lente continua escura e o reservatório, seco.\n— Óleo… — ele sussurra. — Sem luz, o navio não vê a rocha.",
+ c:[{l:"Encher o reservatório e acender",to:"acender",req:"oleo"},{l:"Queimar os mapas da parede",to:"fim_mapas",not:"oleo"}]},
+acender:{t:"A chama pega, e a lente joga um feixe dourado sobre as ondas. Mas o mecanismo emperrou: a luz fica parada, e Olavo murmura que um navio pode confundi-la com uma estrela.",
+ c:[{l:"Girar a manivela da lente com as próprias mãos",to:"fim_bom"},{l:"Deixar a luz fixa e cuidar de Olavo",to:"fim_luz"}]},
+fim_bom:{end:1,h:"Final: A mão que gira",t:"Seus braços queimam, mas você não para. O feixe varre o mar, de novo e de novo, até o navio virar de bordo e contornar os recifes.\nAo amanhecer, o capitão sobe a escada para apertar a sua mão. Mestre Olavo, já sem febre, sorri: “Agora o farol tem dois guardiões.”"},
+fim_luz:{end:1,h:"Final: Uma estrela parada",t:"Você cobre Olavo com seu casaco e fica ao lado dele. A luz parada engana o navio por um instante, até que ele hesita e vira tarde demais. O casco raspa o recife, mas não rompe.\nÀ luz do dia, os marinheiros chegam à praia em botes, todos vivos. Você aprendeu que um farol salva, mas não faz milagres."},
+fim_mapas:{end:1,h:"Final: Fogo de papel",t:"Você amontoa os mapas e risca um fósforo. A chama é pequena, mas o vento a faz tremular na janela. De longe, é um sinal estranho — e basta. O navio vira.\nO farol ficou sem mapas e com a lente enegrecida de fuligem, mas a tripulação está viva, e Olavo também."},
+fim_praia:{end:1,h:"Final: O lampião da praia",t:"Você corre pela areia e ergue o lampião contra o vento. A primeira rajada o apaga. Você tenta acendê-lo de novo, mas o navio já está perto demais das rochas.\nAo amanhecer, só restam tábuas na maré. Talvez o farol fosse mesmo o caminho."}
+};
+var inv={},cur="inicio",NAME={oleo:"Lata de óleo",chave:"Chave enferrujada"},LIT={acender:1,fim_bom:1,fim_luz:1,fim_mapas:1};
+var box=document.getElementById("box"),ie=document.getElementById("inv");
+function go(id){
+  cur=id;var n=N[id];if(n.give)inv[n.give]=1;
+  document.body.dataset.lit=LIT[id]?"1":"0";
+  box.innerHTML="";
+  if(n.end){var b=document.createElement("div");b.className="badge";b.textContent="Fim de jogo";box.appendChild(b)}
+  var h=document.createElement("h2");h.textContent=n.h||(id==="inicio"?"Noite de tempestade":id==="sala"?"A sala da lâmpada":id==="porao"?"O porão":id==="escada"?"A escada":id==="acender"?"A lâmpada acende":"Depois do chute");
+  box.appendChild(h);
+  n.t.split("\n").forEach(function(s){var p=document.createElement("p");p.textContent=s;box.appendChild(p)});
+  var d=document.createElement("div");d.className="choices";
+  (n.c||[]).forEach(function(c){
+    if(c.req&&!inv[c.req])return;if(c.not&&inv[c.not])return;
+    var bt=document.createElement("button");bt.type="button";bt.textContent=c.l;
+    bt.onclick=function(){if(c.give)inv[c.give]=1;go(c.to)};d.appendChild(bt);
+  });
+  if(n.end){var r=document.createElement("button");r.type="button";r.className="end";r.textContent="Jogar de novo";r.onclick=reset;d.appendChild(r)}
+  box.appendChild(d);
+  ie.innerHTML="";Object.keys(inv).forEach(function(k){var s=document.createElement("span");s.textContent=NAME[k];ie.appendChild(s)});
+  window.scrollTo(0,0);
+}
+function reset(){inv={};go("inicio")}
+document.getElementById("rs").onclick=reset;
+go("inicio");
+</script>
+</body>
+</html>
