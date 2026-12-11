@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O Mercado de Meia-Noite</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --bg:#1f1230;--ink:#f3ecf7;--dim:#b8a6c9;--acc:#ff6f91;--mint:#79e0c3;--card:#2d1b44;--line:#4a3366;--dawn-c:#ff9a6b;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--bg:#f4eef8;--ink:#25123a;--dim:#5e4a78;--acc:#b81f55;--mint:#0b7a62;--card:#ffffff;--line:#cdb9de;--dawn-c:#ffb48a;color-scheme:light}
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{--dawn:0;background:color-mix(in srgb,var(--bg),var(--dawn-c) calc(var(--dawn)*40%));color:var(--ink);
+  font-family:"Fraunces",Georgia,serif;font-size:18px;line-height:1.65;transition:background 1s;overflow-x:hidden}
+main{max-width:34rem;margin:0 auto;padding:1rem 1.25rem 3rem}
+header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+svg{width:68px;height:68px;flex:none}
+.face{fill:var(--card);stroke:var(--acc);stroke-width:3}
+.hand{stroke:var(--ink);stroke-linecap:round;transform-origin:50px 50px;transition:transform .8s}
+.tt{flex:1}
+.tt b{display:block;font-size:1.05rem;font-weight:600}
+.tt small{color:var(--dim);font-size:.8rem}
+#rs{font:inherit;font-size:.85rem;color:var(--dim);background:none;border:0;text-decoration:underline;padding:.5rem 0}
+h2{font-size:1.65rem;line-height:1.2;margin:0 0 1rem;font-weight:600}
+p{margin:0 0 1rem}
+.note{font-style:italic;color:var(--mint)}
+.inv{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1.25rem;min-height:1.9rem}
+.inv span{font-size:.78rem;font-style:italic;color:var(--mint);border:1px solid var(--line);border-radius:99px;padding:.15rem .7rem}
+.choices{display:grid;gap:.7rem;margin-top:1.6rem}
+.choices button{font:inherit;font-size:.98rem;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-left:4px solid var(--acc);border-radius:6px;padding:.85rem 1rem;min-height:3.2rem;cursor:pointer;display:flex;justify-content:space-between;gap:.75rem}
+.choices button i{color:var(--dim);font-size:.8rem;white-space:nowrap;align-self:center}
+.choices button:active{background:var(--line)}
+.choices button:focus-visible,#rs:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.choices button.end{border-left-width:1px;justify-content:center}
+.badge{font-style:italic;color:var(--dim);margin-bottom:.4rem}
+@media (prefers-reduced-motion:reduce){.hand,body{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="face" cx="50" cy="50" r="46"/>
+      <line id="hh" class="hand" x1="50" y1="50" x2="50" y2="27" stroke-width="5"/>
+      <line id="mh" class="hand" x1="50" y1="50" x2="50" y2="14" stroke-width="3"/></svg>
+    <div class="tt"><b id="clk">00:00</b><small>O mercado some às 06:00</small></div>
+    <button id="rs" type="button">Recomeçar</button>
+  </header>
+  <div class="inv" id="inv" aria-label="Itens"></div>
+  <section id="box" aria-live="polite"></section>
+</main>
+<script>
+var N={
+inicio:{h:"O último ponto",t:"O ônibus noturno o deixa num terreno baldio e vai embora sem esperar. No seu bolso resta só a corrente do relógio do seu avô, vazia há anos. Agora ela vibra, puxando você para a frente.\nUm portão de ferro se abre sozinho. Na placa, letras de tinta fresca: “MERCADO DE MEIA-NOITE. Fecha ao amanhecer. O que ficar, fica.”\nFoi aqui que o relógio dele foi parar. Você tem até as seis da manhã para trazê-lo de volta.",
+ c:[{l:"Atravessar o portão",to:"praca",m:10}]},
+praca:{h:"A praça",t:"No centro, uma torre de relógio marca sempre a mesma hora. Barracas de lona vendem perfumes de lembrança, sombras em frascos, risadas em lata. Ninguém ali tem o mesmo rosto por muito tempo.\nCinco caminhos saem da praça.",
+ c:[{l:"Ir à fonte da rã",to:"fonte",m:15,not:"fonte"},{l:"Entrar na Rua dos Tecidos",to:"tecidos",m:20},{l:"Descer aos becos das sombras",to:"becos",m:20},{l:"Subir a torre do relógio",to:"torre",m:25},{l:"Procurar a barraca da Colecionadora",to:"coleciona",m:10}]},
+fonte:{h:"A fonte da rã",t:"Uma rã de bronze segura uma moeda de vidro entre os dentes. Quando você se aproxima, ela abre a boca e a moeda cai na sua mão, fria como gelo.\n— Moeda não se perde — coaxa a rã. — Só se troca.",
+ c:[{l:"Guardar a moeda e voltar",to:"praca",give:"moeda,fonte",m:5},{l:"Deixá-la onde está",to:"praca",m:5}]},
+tecidos:{h:"A Rua dos Tecidos",t:"Uma tecelã trança fios de tempo em cestos: azuis para madrugadas, dourados para tardes. Ela nem olha para você.\n— Tenho lanternas de vaga-lume para quem souber pagar — diz. — E máscaras de papel para quem só quer passar despercebido.",
+ c:[{l:"Trocar a moeda de vidro por uma lanterna",to:"praca",req:"moeda",not:"lanterna",take:"moeda",give:"lanterna",m:5,note:"A tecelã guarda a moeda e lhe entrega uma lanterna cheia de vaga-lumes."},
+ {l:"Desembaraçar fios por uma hora e ganhar a lanterna",to:"praca",not:"lanterna",give:"lanterna",m:60,note:"Seus dedos doem, mas a lanterna é sua."},
+ {l:"Pedir uma máscara de papel",to:"praca",not:"mascara",give:"mascara",m:10,note:"— Para você, de graça — diz a tecelã. — Quem já perdeu alguém não precisa de rosto."},
+ {l:"Voltar à praça",to:"praca",m:10}]},
+becos:{h:"Os becos das sombras",t:"As lâmpadas aqui estão apagadas e algumas sombras andam sozinhas, sem dono. Você mal enxerga as próprias mãos.",
+ c:[{l:"Soltar os vaga-lumes da lanterna",to:"gato",req:"lanterna",m:10},{l:"Tatear no escuro",to:"praca",not:"lanterna",m:90,note:"Você andou em círculos por muito tempo antes de achar a saída."},{l:"Voltar à praça",to:"praca",m:10}]},
+gato:{h:"O gato de nove caudas",t:"Os vaga-lumes iluminam um gato enorme, de nove caudas, sentado sobre uma pilha de relógios quebrados.\n— Procura a Colecionadora? — ele boceja. — O nome dela é Vesperina. Quem a chama pelo nome, ela não rouba.\nEle se desfaz em fumaça.",
+ c:[{l:"Voltar à praça",to:"praca",give:"nome",m:15,note:"Você repete baixinho: Vesperina."}]},
+torre:{h:"A torre do relógio",t:"No alto, um menino de avental gira uma manivela enorme. Do mirante você vê o mercado inteiro e, ao fundo, a barraca da Colecionadora, com seus mil relógios.\n— Posso fazer o sino andar para trás uma hora — diz o menino. — Mas o tempo cobra: ele leva uma lembrança sua.",
+ c:[{l:"Aceitar: voltar uma hora",to:"praca",not:"voltou",give:"voltou,esq",m:-40,note:"O sino anda para trás. Algo some da sua cabeça, mas você não sabe o quê."},{l:"Recusar e descer",to:"praca",m:20}]},
+coleciona:{h:"A barraca da Colecionadora",t:"Mil relógios tiquetaqueiam fora de ritmo. No meio deles, uma mulher de vestido cinza e olhos como mostradores segura o relógio do seu avô.\n— Veio buscar o que é seu? — ela sorri. — Aqui tudo tem preço.",
+ c:[{l:"Chamá-la pelo nome: Vesperina",to:"fim_bom",req:"nome"},{l:"Oferecer a moeda de vidro",to:"fim_troca",req:"moeda"},{l:"Aceitar o preço dela: uma lembrança",to:"fim_memoria"},{l:"Esgueirar-se de máscara e pegar o relógio",to:"fim_furto",req:"mascara"},{l:"Pegar o relógio e correr",to:"fim_preso",not:"mascara"},{l:"Voltar à praça",to:"praca",m:10}]},
+fim_bom:{end:1,h:"Final: Pelo nome",t:"— Vesperina — você diz. Ela estremece, como se há séculos ninguém a chamasse. O sorriso some e ela estende o relógio.\n— Seu avô também me chamava assim. Deixou isto aqui de propósito, sabia? Para que um dia alguém viesse me ver.\nO relógio volta a andar quando você o toca. Você sai do mercado com a primeira luz do dia, sem pressa.",x:"Só não consegue lembrar o gosto do café que ele fazia. Mas o relógio bate junto do seu peito, e isso basta."},
+fim_troca:{end:1,h:"Final: Moeda não se perde",t:"Você coloca a moeda de vidro na mão dela. Vesperina a examina contra a luz e ri baixinho.\n— Só se troca — diz, entregando o relógio.\nEle anda, mas um minuto atrasado, para sempre. Você decide que gosta assim."},
+fim_memoria:{end:1,h:"Final: O preço",t:"— Uma lembrança, então — diz ela. Você escolhe a voz do seu avô. Vesperina a recolhe num frasco e o relógio volta a andar.\nNa saída, você segura o relógio e sabe que amou alguém, mas já não lembra como ele falava. Alguns preços só se entendem depois de pagos."},
+fim_furto:{end:1,h:"Final: Sem rosto",t:"Com a máscara de papel, ninguém repara em você. Seus dedos tocam o relógio, e ele é mais leve do que parecia. Você sai pelo portão sem olhar para trás.\nSó então ouve, ao longe, a voz de Vesperina: — Fique com ele. Mas todo ladrão devolve algo, um dia."},
+fim_preso:{end:1,h:"Final: Mais um relógio",t:"Seus dedos tocam o relógio e os mil relógios do mercado soam ao mesmo tempo. Vesperina apenas estala os dedos. Você sente seus pés presos ao chão.\nAo amanhecer, as barracas somem. Na prateleira da Colecionadora, no mercado da noite seguinte, há um relógio novo, com a sua hora parada dentro."},
+fim_amanhece:{end:1,h:"Final: Amanheceu",t:"O céu fica rosado. As barracas se dobram como papel, a torre vira névoa e o portão de ferro se torna um ponto de ônibus. Você acorda no terreno baldio, com a corrente vazia na mão.\nO mercado só volta na próxima meia-noite. Talvez ainda haja outra chance."}
+};
+var NAME={moeda:"Moeda de vidro",lanterna:"Lanterna de vaga-lume",nome:"Nome da Colecionadora",mascara:"Máscara de papel"};
+var inv={},t=0,note="",box=document.getElementById("box"),ie=document.getElementById("inv");
+function pad(n){return n<10?"0"+n:""+n}
+function clock(){
+  document.getElementById("clk").textContent=pad(Math.floor(t/60))+":"+pad(t%60);
+  document.getElementById("hh").style.transform="rotate("+(t/720*360)+"deg)";
+  document.getElementById("mh").style.transform="rotate("+((t%60)*6+Math.floor(t/60)*360)+"deg)";
+  document.body.style.setProperty("--dawn",Math.min(t/360,1));
+}
+function el(tag,txt,cls){var e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+function go(id){
+  var n=N[id];box.innerHTML="";
+  if(n.end)box.appendChild(el("div","Fim de jogo","badge"));
+  box.appendChild(el("h2",n.h));
+  if(note){box.appendChild(el("p",note,"note"));note=""}
+  n.t.split("\n").forEach(function(s){box.appendChild(el("p",s))});
+  if(n.x&&inv.esq)box.appendChild(el("p",n.x));
+  var d=document.createElement("div");d.className="choices";
+  (n.c||[]).forEach(function(c){
+    if(c.req&&!inv[c.req])return;if(c.not&&inv[c.not])return;
+    var b=document.createElement("button");b.type="button";b.appendChild(el("span",c.l));
+    if(c.m>0)b.appendChild(el("i","+"+c.m+" min"));
+    b.onclick=function(){
+      t=Math.max(0,t+(c.m||0));
+      if(c.take)inv[c.take]=0;
+      if(c.give)c.give.split(",").forEach(function(k){inv[k]=1});
+      note=c.note||"";
+      go(t>=360&&!N[c.to].end?"fim_amanhece":c.to);
+    };
+    d.appendChild(b);
+  });
+  if(n.end){var r=el("button","Jogar de novo","end");r.type="button";r.onclick=reset;d.appendChild(r)}
+  box.appendChild(d);
+  ie.innerHTML="";Object.keys(inv).forEach(function(k){if(inv[k]&&NAME[k])ie.appendChild(el("span",NAME[k]))});
+  clock();window.scrollTo(0,0);
+}
+function reset(){inv={};t=0;note="";go("inicio")}
+document.getElementById("rs").onclick=reset;
+go("inicio");
+</script>
+</body>
+</html>
